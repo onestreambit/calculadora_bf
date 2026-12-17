@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0284c7">
+    <title>CALCULADORA DE FREQUÊNCIA ESCOLAR</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #0284c7;
+            --primary-hover: #0369a1;
+            --primary-soft: rgba(2, 132, 199, 0.10);
+            --bg-main: linear-gradient(135deg, #f8fafc 0%, #e8f1f8 48%, #dbeafe 100%);
+            --card-bg: rgba(255, 255, 255, 0.96);
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border-color: #dbe3ec;
+            --input-bg: #f8fafc;
+            --shadow: 0 24px 60px rgba(15, 23, 42, 0.10);
+            --shadow-soft: 0 10px 30px rgba(15, 23, 42, 0.07);
+            --danger-bg: #fff1f2;
+            --danger-text: #be123c;
+            --danger-border: #fecdd3;
+            --success-bg: #ecfdf5;
+            --success-text: #047857;
+            --success-border: #a7f3d0;
+            --radius: 20px;
+        }
+
+        body.dark-mode {
+            --primary: #38bdf8;
+            --primary-hover: #0ea5e9;
+            --primary-soft: rgba(56, 189, 248, 0.12);
+            --bg-main: radial-gradient(circle at top, #172554 0%, #0b1220 42%, #070b14 100%);
+            --card-bg: rgba(15, 23, 42, 0.94);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border-color: #263449;
+            --input-bg: #0b1220;
+            --shadow: 0 24px 60px rgba(0, 0, 0, 0.42);
+            --shadow-soft: 0 10px 30px rgba(0, 0, 0, 0.28);
+            --danger-bg: rgba(127, 29, 29, 0.28);
+            --danger-text: #fda4af;
+            --danger-border: #7f1d1d;
+            --success-bg: rgba(6, 78, 59, 0.30);
+            --success-text: #6ee7b7;
+            --success-border: #065f46;
+        }
+
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        html { min-height: 100%; scroll-behavior: smooth; }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: var(--bg-main);
+            background-attachment: fixed;
+            color: var(--text-main);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            padding: 28px 18px 36px;
+            transition: background .35s ease, color .35s ease;
+        }
+
+        .app-shell { width: 100%; max-width: 680px; }
+
+        .brand-header { text-align: center; margin-bottom: 24px; }
+        .logo-container { display: flex; justify-content: center; align-items: center; width: 100%; }
+        .logo-container svg {
+            width: min(100%, 500px);
+            height: auto;
+            display: block;
+            filter: drop-shadow(0 10px 18px rgba(15,23,42,.08));
+        }
+
+        .brand-caption {
+            margin-top: 2px;
+            color: var(--text-muted);
+            font-size: .82rem;
+            font-weight: 500;
+            letter-spacing: .02em;
+        }
+
+        .calculator-card {
+            background: var(--card-bg);
+            padding: 32px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            width: 100%;
+            position: relative;
+            border: 1px solid rgba(148,163,184,.24);
+            backdrop-filter: blur(18px);
+            transition: background .3s ease, border-color .3s ease, box-shadow .3s ease;
+        }
+
+        .card-heading { padding-right: 150px; margin-bottom: 26px; }
+        .card-heading .eyebrow {
+            color: var(--primary);
+            font-size: .72rem;
+            font-weight: 700;
+            letter-spacing: .14em;
+            text-transform: uppercase;
+            margin-bottom: 5px;
+        }
+        .card-heading h2 { font-size: 1.28rem; line-height: 1.25; letter-spacing: -.02em; }
+        .card-heading p { color: var(--text-muted); font-size: .84rem; margin-top: 6px; }
+
+        .card-actions-top {
+            position: absolute;
+            top: 28px;
+            right: 28px;
+            display: flex;
+            gap: 6px;
+        }
+
+        .small-top-btn {
+            width: auto;
+            min-height: auto;
+            padding: 7px 11px;
+            font-size: .70rem;
+            font-weight: 600;
+            background: transparent;
+            color: var(--text-muted);
+            border: 1px solid var(--border-color);
+            box-shadow: none;
+            border-radius: 9px;
+            cursor: pointer;
+            transition: all .2s ease;
+        }
+
+        .small-top-btn:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+            background: var(--primary-soft);
+        }
+
+        .clear-data-button:hover {
+            background: var(--danger-bg) !important;
+            color: var(--danger-text) !important;
+            border-color: var(--danger-border) !important;
+        }
+
+        .field-group { margin-bottom: 15px; }
+
+        label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 6px;
+            font-weight: 600;
+            color: var(--text-main);
+            font-size: .85rem;
+        }
+
+        .field-number {
+            width: 21px;
+            height: 21px;
+            display: inline-grid;
+            place-items: center;
+            border-radius: 6px;
+            background: var(--primary-soft);
+            color: var(--primary);
+            font-size: .68rem;
+            font-weight: 700;
+        }
+
+        input[type="number"], select {
+            width: 100%;
+            min-height: 44px;
+            padding: 10px 14px;
+            border: 1px solid var(--border-color);
+            background-color: var(--input-bg);
+            border-radius: 10px;
+            transition: all .22s ease;
+            font-size: .90rem;
+            color: var(--text-main);
+            font-family: 'Poppins', sans-serif;
+        }
+
+        input[type="number"]:hover, select:hover { border-color: #94a3b8; }
+        input[type="number"]:focus, select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px var(--primary-soft);
+            outline: none;
+        }
+
+        small { display: block; margin: -2px 0 7px; font-size: .74rem; line-height: 1.4; color: var(--text-muted); }
+        input:disabled, select:disabled { background-color: var(--border-color); opacity: .48; cursor: not-allowed; }
+
+        .action-row { display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 6px; }
+
+        button {
+            background: linear-gradient(135deg, var(--primary), var(--primary-hover));
+            color: white;
+            border: none;
+            padding: 14px 20px;
+            border-radius: 12px;
+            cursor: pointer;
+            width: 100%;
+            min-height: 50px;
+            font-size: .94rem;
+            font-weight: 700;
+            font-family: 'Poppins', sans-serif;
+            transition: transform .2s ease, box-shadow .2s ease, opacity .2s ease;
+            box-shadow: 0 10px 22px rgba(2,132,199,.20);
+        }
+
+        button:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 14px 28px rgba(2,132,199,.28); }
+        button:active:not(:disabled) { transform: translateY(0); }
+        button:disabled { opacity: .45; cursor: not-allowed; box-shadow: none; }
+
+        .result {
+            margin-top: 22px;
+            font-size: .98rem;
+            text-align: left;
+            color: var(--text-main);
+            padding: 18px;
+            border-radius: 14px;
+            background: var(--input-bg);
+            border: 1px solid var(--border-color);
+            display: none;
+        }
+
+        .result.show { display: block; animation: resultIn .35s ease forwards; }
+
+        .progress-bar-container {
+            width: 100%;
+            background-color: var(--border-color);
+            border-radius: 999px;
+            height: 12px;
+            overflow: hidden;
+            margin: 12px 0;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            width: 0%;
+            transition: width 0.6s ease, background-color 0.3s ease;
+            border-radius: 999px;
+        }
+
+        .result-details {
+            font-size: .85rem;
+            color: var(--text-muted);
+            margin-top: 8px;
+            line-height: 1.6;
+        }
+
+        .alert-box {
+            padding: 12px 14px;
+            border-radius: 10px;
+            margin-top: 12px;
+            font-size: .84rem;
+            line-height: 1.5;
+            border: 1px solid transparent;
+        }
+
+        .alert-danger { background-color: var(--danger-bg); color: var(--danger-text); border-color: var(--danger-border); }
+        .alert-success { background-color: var(--success-bg); color: var(--success-text); border-color: var(--success-border); }
+
+        /* Estilo dos Modais Popups */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(5px);
+            display: flex; justify-content: center; align-items: center;
+            z-index: 1000; opacity: 0; visibility: hidden;
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+        }
+        .modal-overlay.active { opacity: 1; visibility: visible; }
+
+        .modal-card {
+            background: var(--card-bg); padding: 28px; border-radius: var(--radius);
+            width: 90%; max-width: 440px; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35);
+            border: 1px solid var(--border-color); text-align: center;
+            transform: scale(0.95); transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .modal-overlay.active .modal-card { transform: scale(1); }
+
+        @keyframes resultIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .contact-info {
+            text-align: center; margin-top: 24px; color: var(--text-muted); font-size: .78rem; line-height: 1.7;
+        }
+        .contact-info p:first-child { color: var(--text-main); font-weight: 600; }
+
+        .bottom-buttons-container {
+            display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin-top: 12px;
+        }
+
+        .link-button {
+            display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+            padding: 10px 14px; border-radius: 11px; font-size: .76rem; font-weight: 600;
+            text-decoration: none; background: var(--card-bg); color: var(--text-main);
+            border: 1px solid var(--border-color); transition: all .22s ease; box-shadow: var(--shadow-soft);
+        }
+        .link-button:hover { border-color: var(--primary); color: var(--primary); transform: translateY(-2px); }
+
+        .print-only-header { display: none; }
+
+        @media (max-width: 768px) {
+            body { padding: 16px 12px 28px; }
+            .calculator-card { padding: 24px 19px; border-radius: 17px; }
+            .card-heading { padding-right: 0 !important; margin-top: 38px; }
+            .card-actions-top { top: 18px; right: 19px; }
+            .mes-inputs-row { grid-template-columns: 1fr; }
+            .bottom-buttons-container { flex-direction: column; }
+            .link-button { width: 100%; }
+        }
+    
+
+</style>
+
+
+
+</head>
+
+<body>
+    <div class="app-shell">
+        <header class="brand-header">
+            <div class="logo-container">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 112" width="100%" height="auto" role="img" aria-label="Sistema Presença">
+                    <style>
+                        .brand-sistema { font-family: 'Segoe UI', Arial, sans-serif; font-style: italic; font-weight: 600; fill: #64748b; font-size: 21px; letter-spacing: .7px; }
+                        .brand-presenca { font-family: 'Arial Black', Arial, sans-serif; font-weight: 900; fill: #0f172a; font-size: 35px; letter-spacing: -.5px; }
+                        .brand-accent { fill: #0284c7; }
+                        .brand-sub { font-family: 'Segoe UI', Arial, sans-serif; font-weight: 700; fill: #ffffff; font-size: 11px; letter-spacing: .65px; text-anchor: middle; }
+                        body.dark-mode .brand-sistema { fill: #94a3b8; }
+                        body.dark-mode .brand-presenca { fill: #f8fafc; }
+                        body.dark-mode .brand-accent { fill: #38bdf8; }
+                    </style>
+                    <g transform="translate(160, 10)">
+                        <text x="0" y="21" class="brand-sistema">Sistema</text>
+                        <text x="0" y="51" class="brand-presenca">PRESENÇA</text>
+                        <rect x="0" y="64" width="200" height="20" rx="6" fill="#0284c7"/>
+                        <text x="100" y="78.5" class="brand-sub">CALCULADORA DE FREQUÊNCIA</text>
+                        <rect x="0" y="88" width="54" height="3" rx="2" class="brand-accent"/>
+                    </g>
+                </svg>
+            </div>
+            <p class="brand-caption">Cálculo de frequência mensal de forma simples, rápida e segura.</p>
+        </header>
+
+        <main>
+            <form id="frequenciaForm" class="calculator-card" onsubmit="return false;">
+                <div class="card-actions-top">
+                    <button type="button" id="night-mode-toggle" class="small-top-btn" title="Alternar modo de aparência">🌙 Tema</button>
+                    <button type="button" onclick="limparDados()" class="small-top-btn clear-data-button" title="Limpar campos">↺ Limpar</button>
+                </div>
+
+                <div class="card-heading">
+                    <div class="eyebrow">Calculadora Mensal</div>
+                    <h2>Apure a frequência escolar</h2>
+                    <p>Informe os dados abaixo para verificar a situação mensal.</p>
+                </div>
+
+                <div class="field-group">
+                    <label for="faixa_frequencia"><span class="field-number">01</span> Faixa etária</label>
+                    <select id="faixa_frequencia" onchange="habilitarCampos()">
+                        <option value="">Selecione a faixa etária</option>
+                        <option value="60">Frequência mínima de 60% (4 e 5 anos)</option>
+                        <option value="75">Frequência mínima de 75% (6 a 17 anos)</option>
+                    </select>
+                </div>
+
+                <div class="field-group">
+                    <label for="num_dias_letivos"><span class="field-number">02</span> Dias letivos no mês</label>
+                    <small>A quantidade de dias letivos deve estar de acordo com o calendário escolar.</small>
+                    <input type="number" id="num_dias_letivos" name="num_dias_letivos" min="1" required disabled placeholder="Ex.: 20">
+                </div>
+
+                <div class="field-group">
+                    <label for="qtd_faltas"><span class="field-number">03</span> Quantidade de faltas no mês</label>
+                    <input type="number" id="qtd_faltas" name="qtd_faltas" min="0" required disabled placeholder="Ex.: 3">
+                </div>
+
+                <div class="action-row">
+                    <button type="button" onclick="calcularFrequencia()" disabled>Calcular Frequência Mensal</button>
+                </div>
+
+                <!-- Caixa de resultado apurado -->
+                <div class="result" id="result"></div>
+            </form>
+        </main>
+
+        <!-- Modal Popup de Alerta de Frequência Individual -->
+        
+<div id="modalAlerta" class="modal-overlay">
+            <div class="modal-card">
+                <div class="modal-icon">⚠️</div>
+                <div class="modal-title">Frequência Abaixo do Mínimo!</div>
+                <div class="modal-text" id="modalTextoAlerta">
+                    O aluno está com frequência inferior ao permitido. É necessário notificar os responsáveis para evitar o bloqueio do benefício.
+                </div>
+                <button type="button" class="modal-close-btn" onclick="fecharModal()">Compreendido</button>
+            </div>
+        </div>
+        <footer>
+            <div class="contact-info">
+                <p>Coordenação do Sistema Presença | Pombal - PB</p>
+                <p>Email: edsonsousa.els@gmail.com</p>
+            </div>
+
+            <div class="bottom-buttons-container">
+                <a href="https://presenca.mec.gov.br/seb/" target="_blank" rel="noopener noreferrer" class="link-button">🔗 Acessar Sistema Presença</a>
+                <a href="https://presenca.mec.gov.br/seb/rest/s/quadro-aviso/download?file=06-01-2026/imagens/643668f4-f8c4-4aea-a56e-ef9ea79a32ec.png"
+                   target="_blank" rel="noopener noreferrer" class="link-button">📅 Calendário Educação PBF 2026</a>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        const toggleBtn = document.getElementById('night-mode-toggle');
+        
+        if (localStorage.getItem('darkMode') === 'enabled') {
+            document.body.classList.add('dark-mode');
+            toggleBtn.textContent = "☀ Tema";
+        }
+
+        toggleBtn.addEventListener('click', function () {
+            document.body.classList.toggle('dark-mode');
+            if(document.body.classList.contains('dark-mode')) {
+                toggleBtn.textContent = "☀️ Tema";
+                localStorage.setItem('darkMode', 'enabled');
+            } else {
+                toggleBtn.textContent = "🌙 Tema";
+                localStorage.setItem('darkMode', 'disabled');
+            }
+        });
+
+        function habilitarCampos() {
+            const faixaEtariaSelecionada = document.getElementById("faixa_frequencia").value;
+            const numDiasLetivosInput = document.getElementById("num_dias_letivos");
+            const qtdFaltasInput = document.getElementById("qtd_faltas");
+            const calcularFrequenciaButton = document.querySelector("button[onclick='calcularFrequencia()']");
+
+            if (faixaEtariaSelecionada) {
+                numDiasLetivosInput.disabled = false;
+                qtdFaltasInput.disabled = false;
+                calcularFrequenciaButton.disabled = false;
+            } else {
+                numDiasLetivosInput.disabled = true;
+                qtdFaltasInput.disabled = true;
+                calcularFrequenciaButton.disabled = true;
+            }
+        }
+
+        function calcularFrequencia() {
+            const faixaEtariaSelecionada = document.getElementById("faixa_frequencia").value;
+            if (!faixaEtariaSelecionada) return;
+
+            const numDiasLetivos = parseInt(document.getElementById("num_dias_letivos").value);
+            const qtdFaltas = parseInt(document.getElementById("qtd_faltas").value);
+
+            if (isNaN(numDiasLetivos) || isNaN(qtdFaltas) || numDiasLetivos <= 0 || qtdFaltas < 0 || qtdFaltas > numDiasLetivos) {
+                exibirMensagem("<div class='alert-box alert-danger'>Preencha os campos numéricos corretamente. As faltas não podem exceder os dias letivos.</div>");
+                return;
+            }
+
+            const frequencia = ((numDiasLetivos - qtdFaltas) / numDiasLetivos) * 100;
+            const frequenciaArredondada = Math.round(frequencia);
+            const frequenciaMinima = parseInt(faixaEtariaSelecionada);
+            const limiteMaxFaltas = Math.floor(numDiasLetivos * (1 - (frequenciaMinima / 100)));
+            const diasPresenca = numDiasLetivos - qtdFaltas;
+            const corBarra = frequencia < frequenciaMinima ? '#be123c' : '#047857';
+
+            let htmlResultado = `
+                <strong style="font-size: 1.05rem;">Frequência Apurada: ${frequenciaArredondada}%</strong>
+                <div class="progress-bar-container">
+                    <div class="progress-bar-fill" style="width: ${Math.min(Math.max(frequenciaArredondada, 0), 100)}%; background-color: ${corBarra};"></div>
+                </div>
+                <div class="result-details">
+                    • Dias de presença: <strong>${diasPresenca}</strong> de ${numDiasLetivos}<br>
+                    • Limite máximo de faltas permitido (${frequenciaMinima}%): <strong>até ${limiteMaxFaltas} faltas</strong> neste mês.
+                </div>
+            `;
+
+            if (frequencia < frequenciaMinima) {
+                document.getElementById("modalTextoAlerta").innerHTML = `
+                    O aluno obteve <strong>${frequenciaArredondada}%</strong> de frequência, ficando abaixo do limite mínimo exigido de <strong>${frequenciaMinima}%</strong>.<br><br>É necessário notificar os responsáveis para evitar o bloqueio do benefício.
+                `;
+                document.getElementById("modalAlerta").classList.add("active");
+
+                htmlResultado += `
+                    <div class="alert-box alert-danger">
+                        <strong>⚠️ Atenção: Aluno abaixo da frequência mínima (${frequenciaMinima}%).</strong>
+                    </div>
+                `;
+            } else {
+                htmlResultado += `
+                    <div class="alert-box alert-success">
+                        <strong>✅ Frequência Regular!</strong><br>
+                        O aluno está dentro do limite mínimo exigido de ${frequenciaMinima}%.
+                    </div>
+                `;
+            }
+
+            exibirMensagem(htmlResultado);
+            if (window.__presencaProfissional && window.__presencaProfissional.salvarHistoricoCalculo) {
+                window.__presencaProfissional.salvarHistoricoCalculo({
+                    data: new Date().toISOString(),
+                    frequencia: frequenciaArredondada,
+                    frequenciaMinima,
+                    diasLetivos: numDiasLetivos,
+                    faltas: qtdFaltas,
+                    diasPresenca
+                });
+            }
+            if (window.__presencaProfissional && window.__presencaProfissional.toast) {
+                window.__presencaProfissional.toast("✓ Cálculo realizado com sucesso.");
+            }
+        }
+
+        function fecharModal() {
+            document.getElementById("modalAlerta").classList.remove("active");
+        }
+        function exibirMensagem(conteudo) {
+            const resultDiv = document.getElementById("result");
+            resultDiv.innerHTML = conteudo;
+            resultDiv.classList.add("show");
+        }
+
+        function limparDados() {
+            document.getElementById("frequenciaForm").reset();
+            const resultDiv = document.getElementById("result");
+            resultDiv.innerHTML = '';
+            resultDiv.classList.remove("show");
+            fecharModal();
+            habilitarCampos();
+        }
+        window.onload = function () {
+            habilitarCampos();
+        };
+    </script>
+</body>
+</html>
